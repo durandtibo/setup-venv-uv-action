@@ -487,6 +487,12 @@ for the full list of supported options.
 Contributions are welcome! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for
 details.
 
+## Signed release archives
+
+A workflow attaches a source archive and its Sigstore bundle (`.sigstore.json`) to each new
+release. Check a downloaded archive with
+`gh attestation verify <archive> --repo durandtibo/setup-venv-uv-action`.
+
 ## License
 
 This project is licensed under the BSD 3-Clause License - see the
