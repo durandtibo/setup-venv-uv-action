@@ -107,14 +107,14 @@ jobs:
           # 'auto' enables the cache on the GitHub-hosted runners
           [[ "${CACHE_HIT}" =~ ^(true|false)$ ]] || (echo "unexpected cache-hit '${CACHE_HIT}'" && exit 1)
           [[ "${UV_VERSION}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || (echo "unexpected uv-version '${UV_VERSION}'" && exit 1)
-          uv --version | grep -qE "^uv ${UV_VERSION//./\\.}( |$)" || (echo "uv does not match '${UV_VERSION}'" && exit 1)
+          grep -qE "^uv ${UV_VERSION//./\\.}( |$)" < <(uv --version) || (echo "uv does not match '${UV_VERSION}'" && exit 1)
           [[ "${PYTHON_VERSION}" =~ ^3\.14\.[0-9]+$ ]] || (echo "unexpected python-version '${PYTHON_VERSION}'" && exit 1)
           python -c "import platform, os; v = os.environ['PYTHON_VERSION']; assert v == platform.python_version(), v"
           test "${PACKAGE_INSTALLED}" = "false" || (echo "expected package-installed false, got '${PACKAGE_INSTALLED}'" && exit 1)
       - name: Test environment
         run: |
           python -c "import myproject; print(myproject)"
-          python --version | grep -q "3\.14\." || (echo "expected default python 3.14.x" && exit 1)
+          grep -q "3\.14\." < <(python --version) || (echo "expected default python 3.14.x" && exit 1)
           # the virtual environment must be active
           python -c "import sys; assert sys.prefix != sys.base_prefix, 'venv not active'"
           # no package should be installed when 'package-name' is empty
@@ -354,7 +354,7 @@ jobs:
       - name: Test that the version of uv.lock is installed
         run: |
           python -c "import myproject; print(myproject)"
-          uv pip show invoke-tasklib | grep -q "^Version: 0\.0\.8$" || (echo "expected the locked invoke-tasklib 0.0.8" && exit 1)
+          grep -q "^Version: 0\.0\.8$" < <(uv pip show invoke-tasklib) || (echo "expected the locked invoke-tasklib 0.0.8" && exit 1)
 
   test-tasklib-self:
     permissions:
@@ -385,7 +385,7 @@ jobs:
       - name: Test that the project is installed in editable mode
         working-directory: invoke-tasklib
         run: |
-          uv pip show invoke-tasklib | grep -q "^Editable project location:" || (echo "expected an editable invoke-tasklib" && exit 1)
+          grep -q "^Editable project location:" < <(uv pip show invoke-tasklib) || (echo "expected an editable invoke-tasklib" && exit 1)
           inv --list
 
   test-tasklib-missing:
@@ -830,7 +830,7 @@ jobs:
           python -c "import myproject; print(myproject)"
           uv --version
           # the pinned version is installed, not the latest one
-          uv --version | grep -qE "^uv 0\.12\.0( |$)" || (echo "expected uv 0.12.0" && exit 1)
+          grep -qE "^uv 0\.12\.0( |$)" < <(uv --version) || (echo "expected uv 0.12.0" && exit 1)
           # the output is the installed version
           test "${OUTPUT_VERSION}" = "0.12.0" || (echo "expected output 0.12.0, got '${OUTPUT_VERSION}'" && exit 1)
 
@@ -1112,7 +1112,7 @@ jobs:
           # the output is the resolved version and matches the request
           [[ "${OUTPUT_VERSION}" =~ ${PATTERN} ]] || (echo "unexpected uv-version '${OUTPUT_VERSION}'" && exit 1)
           # the installed uv is the one reported by the output
-          uv --version | grep -qE "^uv ${OUTPUT_VERSION//./\\.}( |$)" || (echo "uv does not match '${OUTPUT_VERSION}'" && exit 1)
+          grep -qE "^uv ${OUTPUT_VERSION//./\\.}( |$)" < <(uv --version) || (echo "uv does not match '${OUTPUT_VERSION}'" && exit 1)
 
   # OS-sensitive edge case (paths, spaces in a path): os_latest
   test-working-directory-paths:
