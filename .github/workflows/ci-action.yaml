@@ -1210,9 +1210,9 @@ jobs:
         run: |
           mkdir "${RUNNER_TEMP}/exported"
           git archive --worktree-attributes HEAD | tar x -C "${RUNNER_TEMP}/exported"
-          # the exported archive must not contain the dummy project (precondition of the test)
+          # the exported archive must not contain the ignored directories (precondition of the test)
           test -f "${RUNNER_TEMP}/exported/action.yaml"
-          test ! -e "${RUNNER_TEMP}/exported/pyproject.toml"
+          test ! -e "${RUNNER_TEMP}/exported/scripts"
           mv "${RUNNER_TEMP}/exported" ./exported
       - name: Setup python environment (exported)
         id: exported
