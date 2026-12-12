@@ -132,6 +132,8 @@ Files are prefixed by role:
   own triggers and is not called from `ci.yaml`, so it can be a required check.
 - `bot-*.yaml`: scheduled automation that opens PRs or acts on runs (format
   files, pin actions, sync `.make/`, cancel stale runs, report queued runs).
+- `release-sign-assets.yaml`: on a published release (or manually for a tag), attaches a signed
+  source archive (Sigstore bundle) to the release so the Scorecard Signed-Releases check has assets.
 - `security-dependency-review.yaml`: dependency review on pull requests.
 - `security-scorecard.yaml`: OSSF Scorecard supply-chain analysis.
 
