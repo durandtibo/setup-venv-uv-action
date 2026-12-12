@@ -88,10 +88,9 @@ behavior of this repository's automation, issue tracking, and CI/CD pipelines.
 #### Check Export (ci-export.yaml)
 
 - **Trigger**: Called by CI workflow, manual dispatch
-- **Purpose**: `make check-export` checks that `git archive` (what consumers of
-  a release get) contains exactly the files the action needs (`action.yaml`,
-  `LICENSE`), because `uses: ./` runs the whole checkout and hides a file that
-  `.gitattributes` ignores by mistake
+- **Purpose**: `make check-export` checks that `git archive` (what consumers of a release get) has
+  the files the action needs, not the directories unused at runtime, and stays small, because
+  `uses: ./` runs the whole checkout and hides a file that `.gitattributes` ignores by mistake
 - **Permissions**: `contents: read`
 
 ### Scheduled Workflows

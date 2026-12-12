@@ -11,7 +11,7 @@ env.install` task of `invoke-tasklib`. `pyproject.toml`, `tasks.py`,
 workflows use to test the action. They are not a library: do not add features
 there. `scripts/` holds the maintainer checks, which are not part of the action:
 `check_readme_inputs.py` (README against `action.yaml`) and `check_export.sh`
-(the exported set). `review/` holds the design documents, not part of the action:
+(the release archive). `review/` holds the design documents, not part of the action:
 `target_state.md` (the design ideas of this action) and `testing.md` (the testing
 strategy shared by the action repositories).
 
@@ -77,15 +77,14 @@ strategy shared by the action repositories).
 - Every `run:` step sets `shell: bash` (required in composite actions).
 - Reporting steps (show config, packages, tree, check) use
   `continue-on-error: true`. Installation steps must fail the action.
-- Only ship what the action needs at runtime. Files the action itself uses
-  (`action.yaml`, `LICENSE`, and any file it reads through
-  `${{ github.action_path }}`) are exported, and `.gitattributes` marks
-  everything else `export-ignore` (the dummy project `pyproject.toml`,
-  `tasks.py`, `invoke.yaml`, `src/`, `scripts/`, `.github/`, tests, docs).
-  Today the action reads no file of this repository. When it starts using one,
-  un-ignore it in `.gitattributes`. Never make the action read the dummy
-  project or other repo files that are not exported. Check the exported set
-  with `git archive --worktree-attributes HEAD | tar t`.
+- Ship everything by default and ignore only the directories that the action does not use at runtime
+  (`.gitattributes`: `.make/`, `review/` and `scripts/`). The archive is also what tools such as
+  OpenSSF Scorecard read (the GitHub tarball applies `export-ignore`), so `README.md`,
+  `SECURITY.md`, `CODEOWNERS` and `.github/` must stay in it. Do not ignore a small file to save
+  space. When the action starts using a new file, add it to `REQUIRED` in `scripts/check_export.sh`;
+  if it is in an ignored directory, move it or stop ignoring the directory. Never make the action
+  read the ignored directories. Check the archive with `make check-export` (it runs on the committed
+  `HEAD`) or `git archive --worktree-attributes HEAD | tar t`.
 - Validate every input in the validation steps (the first steps of the action)
   when it is possible to do so, so that an invalid value fails early with an
   `::error title=Invalid input::` message, before anything is installed,
@@ -107,9 +106,8 @@ strategy shared by the action repositories).
   an `||` list turns it off.
 - Fail early with a clear `::error` message (`::error title=Invalid input::` for
   an input).
-- `scripts/check_export.sh` lists the files the action needs (`EXPECTED`). When
-  the action starts using a new file, add it there and un-ignore it in
-  `.gitattributes`.
+- `scripts/check_export.sh` lists the files the action needs (`REQUIRED`) and the directories that
+  are not shipped (`IGNORED`).
 - Keep `scripts/check_readme_inputs.py` standard-library only.
 
 ## Workflow structure (`.github/workflows/`)
@@ -123,8 +121,7 @@ Files are prefixed by role:
     `durandtibo/workflow-config-action` once. The callers pass the result down
     through the `test-matrix` input of `ci-action.yaml`.
   - `ci-format.yaml`: YAML, Makefile, shell and Markdown format check.
-  - `ci-export.yaml`: `make check-export`, the exported set is what the action
-    needs.
+  - `ci-export.yaml`: checks the archive (`make check-export`, `scripts/check_export.sh`).
   - `ci-action.yaml`: tests the action, with the input `use-released`
     (default `false`): the checkout (`uses: ./`), i.e. the version not
     released yet, or the last release.
@@ -247,11 +244,9 @@ Rules:
 - Tests have no side effect outside the runner: throwaway files in the
   checkout, no push, no change to a repository. If something cannot be tested
   in CI, write down which check covers it.
-- Check what is shipped: the exported set
-  (`git archive --worktree-attributes HEAD | tar t`) must contain every file
-  the action needs, because `uses: ./` runs the whole checkout and hides a
-  missing file. `make check-export` lists the set, and the `test-export` job of
-  `ci-action.yaml` runs the action from the exported archive.
+- Check what is shipped: the archive (`make check-export`) must contain every file the action needs
+  and stay small, because `uses: ./` runs the whole checkout and hides a missing file. The
+  `test-export` job of `ci-action.yaml` runs the action from the exported archive.
 - Set `timeout-minutes` on every job, and `fail-fast: false` and `max-parallel`
   on matrix jobs.
 - Keep the README inputs and outputs in step with `action.yaml`
