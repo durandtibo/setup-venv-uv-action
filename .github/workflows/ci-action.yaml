@@ -280,25 +280,27 @@ jobs:
         if: ${{ !inputs.use-released }}
         uses: ./
         with:
-          package-name: numpy
-          package-version: 2.4.0
-          package-install-args: "--dry-run"
+          package-name: pydantic
+          package-version: 2.12.5
+          package-install-args: "--no-deps"
       - name: Setup python environment (released)
         id: released
         if: ${{ inputs.use-released }}
         uses: durandtibo/setup-venv-uv-action@6142e28631bebf642f8ff7087c8c8702f5d99c63 # ratchet:durandtibo/setup-venv-uv-action@v0.3.2
         with:
-          package-name: numpy
-          package-version: 2.4.0
-          package-install-args: "--dry-run"
+          package-name: pydantic
+          package-version: 2.12.5
+          package-install-args: "--no-deps"
       - name: Test environment
         run: |
           python -c "import myproject; print(myproject)"
-          # '--dry-run' is passed to 'uv pip install': nothing is installed,
-          # whereas test-package installs numpy without it
+          python -c "import importlib.metadata as m; assert m.version('pydantic') == '2.12.5'"
+          # '--no-deps' is passed to 'uv pip install': the dependencies of
+          # pydantic are not installed (the action installs feu with requests
+          # in the same environment, so requests cannot show it)
           python -c "
           import importlib.util as u
-          assert not u.find_spec('numpy'), 'numpy should not be installed'
+          assert not u.find_spec('pydantic_core'), 'pydantic_core should not be installed'
           "
 
   test-package-extras:
