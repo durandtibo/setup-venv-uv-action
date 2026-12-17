@@ -6,7 +6,7 @@ We release patches for security vulnerabilities in the following versions:
 
 | Version | Supported          |
 | ------- | ------------------ |
-| 0.0.x   | :white_check_mark: |
+| 0.3.x   | :white_check_mark: |
 
 ## Reporting a Vulnerability
 
@@ -78,7 +78,7 @@ When using this action in your workflows:
 
 ### Dependency Security
 
-- **Pin action versions**: Use specific version tags (e.g., `@v0.0.1`) instead
+- **Pin action versions**: Use specific version tags (e.g., `@v0.3.3`) instead
   of `@main`
 - **Monitor updates**: Watch for security updates via Dependabot or GitHub
   Security Advisories

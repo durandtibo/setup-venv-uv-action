@@ -35,7 +35,7 @@ body:
 
         ```yaml
         # Your workflow configuration
-        - uses: durandtibo/setup-venv-uv-action@v0.0.3
+        - uses: durandtibo/setup-venv-uv-action@v0.3.3
           with:
             python-version: "3.13"
             package-name: "numpy"
@@ -53,13 +53,13 @@ body:
       label: Environment
       description: |
         Please provide information about your environment:
-        - Action version (e.g., v0.0.1)
+        - Action version (e.g., v0.3.3)
         - Runner OS (e.g., ubuntu-latest, macos-latest, macos-14)
         - Python version (e.g., 3.13, 3.12)
         - uv version (if known)
         - Any other relevant environment details
       placeholder: |
-        - Action version: v0.0.1
+        - Action version: v0.3.3
         - Runner: ubuntu-latest
         - Python version: 3.13
         - uv version: 0.5.0
