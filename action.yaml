@@ -295,7 +295,7 @@ runs:
 
     # Step 5.1 (Optional): Install the latest version or a wildcard version of a package
     # Only runs if package-name is provided and package-version is empty or has
-    # a wildcard (e.g., '2.12.*'): uv-install-package-action (step 5.2) only
+    # a wildcard (e.g., '2.12.*'): uv-install-package-action (step 5.3) only
     # accepts a concrete version, and checks it against the Python version
     # The requirement is passed to uv, which resolves the version: an
     # installation that fails fails the step
@@ -317,7 +317,21 @@ runs:
         uv pip install "${requirement}" ${INSTALL_ARGS}
         echo "installed=true" >> "${GITHUB_OUTPUT}"
 
-    # Step 5.2 (Optional): Install a specific package version for compatibility testing
+    # Step 5.2 (Optional): Get the name of the package without its extras
+    # Only runs when step 5.3 runs. uv-install-package-action only accepts a
+    # plain package name (e.g., 'requests'), not one with extras (e.g.,
+    # 'requests[socks]'), so step 5.3 gets the name without the extras
+    - name: Get the package name without extras
+      id: package-base
+      if: ${{ inputs.package-name != '' && inputs.package-version != '' && !contains(inputs.package-version, '*') }}
+      shell: bash
+      env:
+        PACKAGE_NAME: ${{ inputs.package-name }}
+      run: |
+        set -euo pipefail
+        echo "name=${PACKAGE_NAME%%\[*}" >> "${GITHUB_OUTPUT}"
+
+    # Step 5.3 (Optional): Install a specific package version for compatibility testing
     # Only runs if package-name is provided and package-version is a concrete version
     # Useful for testing your project against different versions of a dependency
     # (e.g., test against numpy 1.24.0, 1.25.0, etc. in a matrix strategy)
@@ -337,9 +351,28 @@ runs:
       if: ${{ inputs.package-name != '' && inputs.package-version != '' && !contains(inputs.package-version, '*') }}
       uses: durandtibo/uv-install-package-action@df9cf0d84604142bad186071e9c09fd9126f6d30 # ratchet:durandtibo/uv-install-package-action@v0.3.0
       with:
-        package-name: ${{ inputs.package-name }}
+        package-name: ${{ steps.package-base.outputs.name }}
         package-version: ${{ inputs.package-version }}
         uv-args: ${{ inputs.package-install-args }}
+
+    # Step 5.4 (Optional): Install the extras of the package
+    # Only runs if package-name has extras (e.g., 'requests[socks]') and step 5.3
+    # installed the package, i.e. the requested version is valid for the Python
+    # version. Step 5.3 installed the package without its extras, so this step
+    # installs the same requirement with the extras, which adds the dependencies
+    # of the extras. It runs in the workspace root, like step 5.3, with the same
+    # package-install-args split on whitespace
+    - name: Install the extras of the package
+      if: ${{ steps.package.outputs.is-valid-version == 'true' && contains(inputs.package-name, '[') }}
+      shell: bash
+      env:
+        PACKAGE_NAME: ${{ inputs.package-name }}
+        PACKAGE_VERSION: ${{ inputs.package-version }}
+        INSTALL_ARGS: ${{ inputs.package-install-args }}
+      run: |
+        set -euo pipefail
+        set -f
+        uv pip install "${PACKAGE_NAME}==${PACKAGE_VERSION}" ${INSTALL_ARGS}
 
     # Step 6 (Optional): Install additional packages
     # Only runs if extra-packages is provided, with one requirement per line
