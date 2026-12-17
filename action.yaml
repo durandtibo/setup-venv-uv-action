@@ -335,7 +335,7 @@ runs:
     - name: Install specific package version
       id: package
       if: ${{ inputs.package-name != '' && inputs.package-version != '' && !contains(inputs.package-version, '*') }}
-      uses: durandtibo/uv-install-package-action@fe64eac38f69e851b5e79b74ee255ed95a159bc0 # ratchet:durandtibo/uv-install-package-action@v0.2.0
+      uses: durandtibo/uv-install-package-action@df9cf0d84604142bad186071e9c09fd9126f6d30 # ratchet:durandtibo/uv-install-package-action@v0.3.0
       with:
         package-name: ${{ inputs.package-name }}
         package-version: ${{ inputs.package-version }}
